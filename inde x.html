@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA Digital | Enterprise Solutions</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-main: #e0e0e0;
+            --text-dim: #888888;
+            --accent: #00ffcc;
+            --accent-2: #ff0055;
+            --grid-line: #1a1a1a;
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom cursor */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            width: 100vw;
+            min-height: 100vh;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        #cursor.hovered {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(0, 255, 204, 0.2);
+            border-color: transparent;
+        }
+
+        /* WebGL Background */
+        #gl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+
+        .logo {
+            font-family: var(--font-mono);
+            font-weight: bold;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .magnetic-wrap {
+            display: inline-block;
+            position: relative;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            transition: color 0.3s;
+        }
+
+        /* Hero Section */
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 4rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 8vw;
+            line-height: 0.9;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: -0.05em;
+            margin-bottom: 2rem;
+            mix-blend-mode: overlay;
+        }
+
+        .hero-sub {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: var(--accent);
+            max-width: 400px;
+            border-left: 2px solid var(--accent);
+            padding-left: 1rem;
+        }
+
+        /* Rejection Template Layout (Services) */
+        .services-section {
+            padding: 4rem;
+            border-top: 1px solid var(--grid-line);
+            position: relative;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1px;
+            background-color: var(--grid-line); /* Gap color */
+            border: 1px solid var(--grid-line);
+        }
+
+        .grid-item {
+            background-color: var(--bg-color);
+            padding: 2rem;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .grid-item:hover {
+            background-color: #0a0a0a;
+        }
+
+        .grid-item.large {
+            grid-column: span 8;
+        }
+
+        .grid-item.medium {
+            grid-column: span 4;
+        }
+
+        .grid-item.small {
+            grid-column: span 3;
+        }
+
+        .item-index {
+            font-family: var(--font-mono);
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .item-title {
+            font-size: 2rem;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            line-height: 1;
+        }
+
+        .item-desc {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .grid-overlay-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--text-dim), transparent);
+            opacity: 0.3;
+        }
+
+        /* 3D Tilt Project Cards */
+        .projects-section {
+            padding: 6rem 4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .section-header {
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            color: var(--accent);
+        }
+
+        .project-container {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tilt-card {
+            width: 350px;
+            height: 450px;
+            background: #0f0f0f;
+            border: 1px solid #333;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateX(0) rotateY(0);
+            transition: transform 0.1s ease-out; /* Fast transition for direct follow */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .card-content {
+            padding: 2rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: translateZ(20px); /* Parallax effect */
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
+        }
+
+        .card-visual {
+            height: 50%;
+            width: 100%;
+            background: radial-gradient(circle at center, #222 0%, #0a0a0a 100%);
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-visual::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100px;
+            height: 100px;
+            border: 1px solid var(--accent-2);
+            transform: translate(-50%, -50%) rotate(45deg);
+            box-shadow: 0 0 15px var(--accent-2);
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-tags {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent);
+        }
+
+        .card-arrow {
+            align-self: flex-end;
+            font-size: 2rem;
+            transform: translateZ(40px);
+            transition: transform 0.3s;
+        }
+
+        .tilt-card:hover .card-arrow {
+            transform: translateZ(60px) translateX(10px);
+            color: var(--accent);
+        }
+
+        /* Bottom Scrolling Light Effect */
+        .bottom-light {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        .light-beam {
+            width: 200px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+            position: absolute;
+            top: 0;
+            left: -200px;
+            animation: scrollLight 3s linear infinite;
+            filter: blur(4px);
+        }
+
+        @keyframes scrollLight {
+            0% { left: -20%; }
+            100% { left: 120%; }
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem;
+            border-top: 1px solid var(--grid-line);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 4px;
+        }
+
+        .footer-left h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-right p {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            h1 { font-size: 14vw; }
+            nav { padding: 1.5rem; flex-direction: column; gap: 1rem; }
+            .nav-links { gap: 1.5rem; }
+            .grid-item { grid-column: span 12 !important; }
+            .projects-section { padding: 4rem 1.5rem; }
+            .tilt-card { width: 100%; max-width: 350px; }
+            footer { flex-direction: column; align-items: flex-start; gap: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+
+    <!-- WebGL Background -->
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo magnetic-target">Aura Digital</div>
+        <ul class="nav-links">
+            <li class="nav-item magnetic-target">
+                <span class="magnetic-wrap"><a href="#services" class="nav-link">Services</a></span>
+            </li>
+            <li class="nav-item magnetic-target">
+                <span class="magnetic-wrap"><a href="#projects" class="nav-link">Projects</a></span>
+            </li>
+            <li class="nav-item magnetic-target">
+                <span class="magnetic-wrap"><a href="#contact" class="nav-link">Contact</a></span>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <header>
+        <h1>Architecting<br>Intelligence</h1>
+        <div class="hero-sub">
+            > SYSTEM_STATUS: ONLINE<br>
+            > SECTOR: ENTERPRISE_DIGITAL<br>
+            > MISSION: SCALE_WITH_PRECISION
+        </div>
+    </header>
+
+    <!-- Rejection Template Layout (Services Grid) -->
+    <section id="services" class="services-section">
+        <div class="section-header">Core Capabilities</div>
+        <div class="grid-layout">
+            <div class="grid-item large">
+                <span class="item-index">01</span>
+                <h3 class="item-title">Digital Transformation</h3>
+                <p class="item-desc">Overhauling legacy systems into fluid, responsive digital ecosystems. We dismantle the old to build the resilient. Enterprise-grade architecture designed for the next decade of volatility.</p>
+                <div class="grid-overlay-line"></div>
+            </div>
+            <div class="grid-item medium">
+                <span class="item-index">02</span>
+                <h3 class="item-title">AI Integration</h3>
+                <p class="item-desc">Deploying machine learning models directly into your business logic. Prediction, automation, and cognitive processing.</p>
+            </div>
+            <div class="grid-item small">
+                <span class="item-index">03</span>
+                <h3 class="item-title">Cloud Native</h3>
+            </div>
+            <div class="grid-item small">
+                <span class="item-index">04</span>
+                <h3 class="item-title">Cyber Security</h3>
+            </div>
+            <div class="grid-item small">
+                <span class="item-index">05</span>
+                <h3 class="item-title">Data Ops</h3>
+            </div>
+            <div class="grid-item small">
+                <span class="item-index">06</span>
+                <h3 class="item-title">UX/UI Systems</h3>
+            </div>
+            <div class="grid-item medium">
+                <span class="item-index">07</span>
+                <h3 class="item-title">Blockchain</h3>
+                <p class="item-desc">Decentralized ledger implementations for supply chain transparency and secure transactional protocols.</p>
+            </div>
+            <div class="grid-item large">
+                <span class="item-index">08</span>
+                <h3 class="item-title">Product Strategy</h3>
+                <p class="item-desc">From zero to IPO. We guide the lifecycle of digital products with rigorous data analysis and market fit validation. No assumptions, only metrics.</p>
+                <div class="grid-overlay-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D Tilt Projects -->
+    <section id="projects" class="projects-section">
+        <div class="section-header">Selected Works</div>
+        <div class="project-container">
+            <!-- Card 1 -->
+            <div class="tilt-card js-tilt">
+                <div class="card-content">
+                    <div>
+                        <div class="card-visual"></div>
+                        <h3 class="card-title">Nexus Fin</h3>
+                        <div class="card-tags">// FINTECH // DASHBOARD // REALTIME</div>
+                    </div>
+                    <div class="card-arrow">→</div>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="tilt-card js-tilt">
+                <div class="card-content">
+                    <div>
+                        <div class="card-visual" style="background: radial-gradient(circle at center, #1a0510 0%, #000 100%);"></div>
+                        <h3 class="card-title">MediCore</h3>
+                        <div class="card-tags">// HEALTHCARE // AI // TELEPRESENCE</div>
+                    </div>
+                    <div class="card-arrow">→</div>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="tilt-card js-tilt">
+                <div class="card-content">
+                    <div>
+                        <div class="card-visual" style="background: radial-gradient(circle at center, #051a1a 0%, #000 100%);"></div>
+                        <h3 class="card-title">TerraLog</h3>
+                        <div class="card-tags">// LOGISTICS // IOT // MAPPING</div>
+                    </div>
+                    <div class="card-arrow">→</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-left">
+            <h2>Start the Project</h2>
+            <a href="mailto:hello@aura.digital" class="nav-link" style="font-size: 1.5rem;">hello@aura.digital</a>
+        </div>
+        <div class="footer-right">
+            <p>&copy; 2025 AURA DIGITAL SOLUTIONS.<br>ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+    <!-- Bottom Light Effect -->
+    <div class="bottom-light">
+        <div class="light-beam"></div>
+    </div>
+
+    <script>
+        /**
+         * 1. CUSTOM CURSOR LOGIC
+         */
+        const cursor = document.getElementById('cursor');
+        const targets = document.querySelectorAll('a, .magnetic-target, .grid-item, .tilt-card');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        targets.forEach(target => {
+            target.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+            target.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+        });
+
+        /**
+         * 2. MAGNETIC NAVIGATION LOGIC
+         */
+        const magnetics = document.querySelectorAll('.magnetic-target');
+        
+        magnetics.forEach(el => {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                // Move the element slightly towards the cursor
+                el.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+            });
+
+            el.addEventListener('mouseleave', () => {
+                // Reset position smoothly
+                el.style.transform = 'translate(0px, 0px)';
+            });
+        });
+
+        /**
+         * 3. 3D TILT CARD LOGIC
+         */
+        const tiltCards = document.querySelectorAll('.js-tilt');
+
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Calculate rotation (center is 0)
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; // Max 10deg rotation
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+        });
+
+        /**
+         * 4. FULL-SCREEN SHADER BACKGROUND (WebGL)
+         */
+        const canvas = document.getElementById('gl-canvas');
+        const gl = canvas.getContext('webgl');
+
+        if (!gl) {
+            console.error('WebGL not supported');
+        }
+
+        // Resize canvas
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Shader Sources
+        const vsSource = `
+            attribute vec4 position;
+            void main() {
+                gl_Position = position;
+            }
+        `;
+
+        const fsSource = `
+            precision mediump float;
+            uniform float time;
+            uniform vec2 resolution;
+
+            void main() {
+                vec2 uv = gl_FragCoord.xy / resolution.xy;
+                uv = uv * 2.0 - 1.0;
+                uv.x *= resolution.x / resolution.y;
+
+                float t = time * 0.2;
+                
+                // Create flowing plasma/noise effect
+                vec3 col = vec3(0.0);
+                
+                for(float i = 1.0; i < 4.0; i++){
+                    uv.x += 0.3 / i * sin(i * 3.0 * uv.y + t);
+                    uv.y += 0.3 / i * cos(i * 3.0 * uv.x + t);
+                }
+                
+                float r = cos(uv.x + uv.y + 1.0) * 0.5 + 0.5;
+                float g = sin(uv.x + uv.y + 1.0) * 0.5 + 0.5;
+                float b = (sin(uv.x + uv.y) + cos(uv.x + t)) * 0.5 + 0.5;
+
+                // Darken for background usage
+                col = vec3(r, g, b) * 0.15; // Low opacity dark feel
+                
+                // Add subtle "digital" noise
+                float noise = fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453);
+                col += noise * 0.03;
+
+                gl_FragColor = vec4(col, 1.0);
+            }
+        `;
+
+        // Compile Shader Helper
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            return shader;
+        }
+
+        const vertexShader = createShader(gl, gl.VERTEX_SHADER, vsSource);
+        const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+
+        // Create Program
+        const program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            console.error('Program link error:', gl.getProgramInfoLog(program));
+        }
+
+        gl.useProgram(program);
+
+        // Set up Geometry (Full screen quad)
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        const positions = [
+            -1.0, -1.0,
+             1.0, -1.0,
+            -1.0,  1.0,
+            -1.0,  1.0,
+             1.0, -1.0,
+             1.0,  1.0,
+        ];
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+        const positionLocation = gl.getAttribLocation(program, "position");
+        gl.enableVertexAttribArray(positionLocation);
+        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+        // Uniforms
+        const timeLocation = gl.getUniformLocation(program, "time");
+        const resolutionLocation = gl.getUniformLocation(program, "resolution");
+
+        // Animation Loop
+        let startTime = Date.now();
+
+        function render() {
+            const currentTime = (Date.now() - startTime) * 0.001;
+            
+            gl.uniform1f(timeLocation, currentTime);
+            gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
+
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            requestAnimationFrame(render);
+        }
+
+        render();
+
+    </script>
+</body>
+</html>
